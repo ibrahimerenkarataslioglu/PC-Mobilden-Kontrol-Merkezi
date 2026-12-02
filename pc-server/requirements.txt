@@ -1,0 +1,10 @@
+# Zorunlu
+psutil>=5.9.0
+pycaw>=20230407      # Ses / ses seviyesi kontrolü
+comtypes>=1.2.0       # pycaw bağımlılığı
+websockets>=12.0      # Mobil <-> PC bağlantısı
+monitorcontrol>=2.1.9 # Harici monitörlerde parlaklık (DDC/CI)
+
+# FPS ölçümü (opsiyonel ama önerilir - KPNL_NO_FPS=1 ile kapatılabilir)
+dxcam>=0.0.14
+opencv-python-headless>=4.9.0

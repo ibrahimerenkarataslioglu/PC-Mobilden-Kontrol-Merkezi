@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monitör gövdesi -->
+    <path
+        android:fillColor="#0E1520"
+        android:pathData="M24,30h60a4,4 0,0 1,4 4v30a4,4 0,0 1 -4,4h-22l-6,8 -6,-8h-22a4,4 0,0 1 -4,-4v-30a4,4 0,0 1 4,-4z" />
+    <!-- Ekran ışığı -->
+    <path
+        android:fillColor="#22D3EE"
+        android:pathData="M30,37h48v22h-48z" />
+    <path
+        android:fillColor="#22D3EE"
+        android:fillAlpha="0.55"
+        android:pathData="M36,44h14v8h-14z" />
+    <path
+        android:fillColor="#0B0F16"
+        android:pathData="M56,44h16v8h-16z" />
+    <!-- Güç sembolü -->
+    <path
+        android:fillColor="#0B0F16"
+        android:pathData="M66,42.5a5,5 0,1 1,-10 0"
+        android:strokeColor="#0B0F16"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M61,41v7"
+        android:strokeColor="#0B0F16"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <!-- Ayak -->
+    <path
+        android:fillColor="#1B2634"
+        android:pathData="M46,72h16v4h-16z" />
+</vector>

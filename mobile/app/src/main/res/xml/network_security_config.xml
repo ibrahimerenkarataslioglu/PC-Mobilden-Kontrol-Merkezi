@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Panel yerel ağda / kabloda çalışır ve ws:// (cleartext) kullanır.
+  Dış ağlara çıkan bir şey yok; sadece PC ile olan bağlantı serbest bırakılır.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,5 @@
+<resources>
+    <color name="bg">#070A10</color>
+    <color name="bg_gradient_top">#0B1018</color>
+    <color name="accent">#22D3EE</color>
+</resources>

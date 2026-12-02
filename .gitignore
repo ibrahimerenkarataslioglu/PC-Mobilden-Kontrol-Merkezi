@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# PyInstaller
+pc-server/build/
+pc-server/dist/
+*.spec
+
+# Android / Gradle
+mobile/.gradle/
+mobile/build/
+mobile/app/build/
+mobile/local.properties
+
+# IDE
+.idea/
+.vscode/
+*.iml
