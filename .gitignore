@@ -19,3 +19,6 @@ mobile/local.properties
 .idea/
 .vscode/
 *.iml
+
+# Cikti dosyalari (Releases'a gider)
+dist/
