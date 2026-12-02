@@ -102,13 +102,12 @@ FPS/CPU/sıcaklığı canlı izle, Notion tarzı notlarını tut — hepsi tek u
 
 ### 4.1 — Hızlı Başlangıç (hazır dosyalar)
 
-Projenin `dist/` klasöründe **hazır derlenmiş** dosyalar var:
+Hazır dosyalar **[Releases → v1.0](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/tag/v1.0)** sayfasında (tek tıkla indirilir):
 
 | Dosya | Boyut | Nereye |
 |---|---|---|
-| `PC-Kontrol-Paneli.exe` | ≈69 MB | **Bilgisayara** (tek dosya, Python gerekmez) |
-| `PC-Kontrol-Paneli-v1.0.apk` | ≈1,3 MB | **Telefona** (imzalı, R8 ile küçültülmüş) |
-| `PC-Kontrol-Paneli-v1.0-debug.apk` | ≈15,7 MB | Geliştirme sürümü (gerekmez) |
+| [`PC-Kontrol-Paneli.exe`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.0/PC-Kontrol-Paneli.exe) | ≈69 MB | **Bilgisayara** (tek dosya, Python gerekmez) |
+| [`PC-Kontrol-Paneli-v1.0.apk`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.0/PC-Kontrol-Paneli-v1.0.apk) | ≈1,3 MB | **Telefona** (imzalı, R8 ile küçültülmüş) |
 
 **3 adım:**
 
@@ -126,7 +125,7 @@ Projenin `dist/` klasöründe **hazır derlenmiş** dosyalar var:
 
 **Yol A — `.exe` ile (önerilen, Python gerekmez)**
 
-1. `dist/PC-Kontrol-Paneli.exe` dosyasını indir, herhangi bir yere koy (örn. `C:\PC Kontrol`).
+1. [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.0/PC-Kontrol-Paneli.exe) `PC-Kontrol-Paneli.exe` dosyasını indir, herhangi bir yere koy (örn. `C:\PC Kontrol`).
 2. Çift tıkla → **Yönetici** isteğini *Evet* ile onayla (parlaklık/WMI için gerekir).
 3. Konsol penceresinde `Mobil -> PC kontrol paneli sunucusu` yazıyorsa **hazır**.
 
@@ -182,7 +181,7 @@ Beklenen çıktı: cihaz satırı (`... device`) ve `tcp:5070 tcp:5070`.
 
 ### 4.4 — Android uygulamasını kur (APK)
 
-**A — Hazır APK (en kolay):** `dist/PC-Kontrol-Paneli-v1.0.apk` dosyasını telefona at → kur.
+**A — Hazır APK (en kolay):** [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.0/PC-Kontrol-Paneli-v1.0.apk) `PC-Kontrol-Paneli-v1.0.apk` dosyasını indir, telefona at → kur.
 
 **B — Kendin derle (3 yol):**
 
@@ -335,10 +334,6 @@ MAC adresi `info` mesajında otomatik gelir, gerekirse Ayarlar'dan elle girilir.
 ## 🗂️ Proje Yapısı
 
 ```
-├── dist/                        Hazır çıktılar (GitHub Releases'a bunları koy)
-│   ├── PC-Kontrol-Paneli.exe              Windows sunucusu (tek dosya, Python'sız)
-│   ├── PC-Kontrol-Paneli-v1.0.apk         Android uygulaması (imzalı)
-│   └── PC-Kontrol-Paneli-v1.0-debug.apk
 ├── docs/screenshots/            README ekran görüntüleri
 ├── pc-server/                   Windows tarafı (Python)
 │   ├── kpnl/
