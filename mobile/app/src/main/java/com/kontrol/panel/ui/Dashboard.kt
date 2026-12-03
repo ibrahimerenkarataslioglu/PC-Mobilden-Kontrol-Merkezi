@@ -77,39 +77,39 @@ fun DashboardScreen() {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp
+            start = 12.dp, end = 12.dp, top = 10.dp, bottom = 96.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // ---------------------------------------------------------- başlık
         item {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(
                         Brush.horizontalGradient(
                             listOf(Accent.copy(alpha = 0.16f), Accent2.copy(alpha = 0.14f))
                         )
                     )
-                    .padding(16.dp)
+                    .padding(12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(12.dp))
                             .background(Surface1),
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Rounded.Computer, null, tint = Accent) }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             info.host.ifEmpty { "Bilgisayarım" },
                             style = MaterialTheme.typography.titleMedium,
                             color = TextPrimary, fontWeight = FontWeight.Bold
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(2.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val (txt, col) = when (conn.mode) {
                                 ConnMode.USB -> "USB kablo" to Good
@@ -160,8 +160,8 @@ fun DashboardScreen() {
         // ------------------------------------------------------------ halkalar
         item {
             SectionTitle("Anlık")
-            Spacer(Modifier.height(6.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassCard(Modifier.weight(1f), gradient = true) {
                     Column(
                         Modifier.fillMaxWidth(),
@@ -173,7 +173,7 @@ fun DashboardScreen() {
                             label = "FPS",
                             unit = "",
                             color = Accent,
-                            size = 132.dp,
+                            size = 112.dp,
                             sub = stats.fpsSource ?: (if (fresh) "fps kapat" else "")
                         )
                     }
@@ -189,7 +189,7 @@ fun DashboardScreen() {
                             label = "CPU Sıcaklık",
                             unit = "°",
                             color = tempColor(stats.cpuTemp),
-                            size = 132.dp,
+                            size = 112.dp,
                             sub = if (stats.cpuTemp == null) "okunamıyor" else ""
                         )
                     }
@@ -198,7 +198,7 @@ fun DashboardScreen() {
         }
 
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassCard(Modifier.weight(1f)) {
                     Column(
                         Modifier.fillMaxWidth(),
@@ -210,7 +210,7 @@ fun DashboardScreen() {
                             label = "GPU Sıcaklık",
                             unit = "°",
                             color = tempColor(stats.gpuTemp),
-                            size = 120.dp,
+                            size = 104.dp,
                             sub = if (stats.gpuTemp == null) "NVIDIA gerekli" else ""
                         )
                     }
@@ -226,7 +226,7 @@ fun DashboardScreen() {
                             label = "GPU Kullanım",
                             unit = "%",
                             color = Accent2,
-                            size = 120.dp,
+                            size = 104.dp,
                             sub = stats.gpuName.take(18)
                         )
                     }
@@ -237,8 +237,8 @@ fun DashboardScreen() {
         // ------------------------------------------------------------ kutular
         item {
             SectionTitle("Kaynaklar")
-            Spacer(Modifier.height(6.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f)) {
                     StatTile(
                         label = "İşlemci (CPU)",
@@ -263,7 +263,7 @@ fun DashboardScreen() {
         }
 
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f)) {
                     StatTile(
                         label = "Disk (C:)",
@@ -288,7 +288,7 @@ fun DashboardScreen() {
         }
 
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f)) {
                     StatTile(
                         label = "İndirme",
@@ -314,7 +314,7 @@ fun DashboardScreen() {
 
         if (stats.gpuMem != null || stats.battery != null) {
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (stats.gpuMem != null) {
                         Box(Modifier.weight(1f)) {
                             StatTile(
@@ -342,11 +342,10 @@ fun DashboardScreen() {
         }
 
         item {
-            Spacer(Modifier.height(4.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Bolt, null, tint = Accent, modifier = Modifier.width(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Rounded.Bolt, null, tint = Accent, modifier = Modifier.width(14.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         "Güncelleme: 1 sn  ·  Sunucu v${info.version.ifEmpty { "1.0" }}  ·  " +
                             if (info.admin) "yetki: yönetici" else "yetki: standart",

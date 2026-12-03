@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Power
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -33,6 +34,7 @@ import androidx.core.view.WindowCompat
 import com.kontrol.panel.core.Connection
 import com.kontrol.panel.core.Prefs
 import com.kontrol.panel.core.WorkspaceRepo
+import com.kontrol.panel.ui.CameraScreen
 import com.kontrol.panel.ui.ControlsScreen
 import com.kontrol.panel.ui.DashboardScreen
 import com.kontrol.panel.ui.SettingsScreen
@@ -42,11 +44,13 @@ import com.kontrol.panel.ui.theme.Bg
 import com.kontrol.panel.ui.theme.KontrolTheme
 import com.kontrol.panel.ui.theme.Surface1
 import com.kontrol.panel.ui.theme.TextSecondary
+import com.kontrol.panel.ui.theme.isDarkTheme
 
 private data class Tab(val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
     Tab("Panel", Icons.Rounded.Dashboard),
+    Tab("Kamera", Icons.Rounded.Videocam),
     Tab("Kontrol", Icons.Rounded.Power),
     Tab("Çalışma", Icons.Rounded.GridView),
     Tab("Ayarlar", Icons.Rounded.Tune),
@@ -71,6 +75,15 @@ class MainActivity : ComponentActivity() {
                 val haptics by Prefs.haptics.collectAsState()
                 val awake by Prefs.awake.collectAsState()
                 val view = LocalView.current
+                val dark = isDarkTheme()
+
+                // Tema değişince sistem çubuğu ikonlarını tersle
+                // (açık temada koyu ikon, koyu temada açık ikon)
+                LaunchedEffect(dark) {
+                    val controller = WindowCompat.getInsetsController(window, view)
+                    controller.isAppearanceLightStatusBars = !dark
+                    controller.isAppearanceLightNavigationBars = !dark
+                }
 
                 // Tercih: ekranı açık tut
                 LaunchedEffect(awake) {
@@ -110,8 +123,9 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         when (tab) {
                             0 -> DashboardScreen()
-                            1 -> ControlsScreen()
-                            2 -> WorkspaceScreen(repo)
+                            1 -> CameraScreen()
+                            2 -> ControlsScreen()
+                            3 -> WorkspaceScreen(repo)
                             else -> SettingsScreen()
                         }
                     }

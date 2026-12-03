@@ -10,7 +10,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Protocol](https://img.shields.io/badge/protokol-WebSocket%20%2B%20UDP-ff69b4?style=flat-square)
 ![License](https://img.shields.io/badge/lisans-MIT-green?style=flat-square)
-![Release](https://img.shields.io/badge/sürüm-v1.0-blue?style=flat-square)
+![Release](https://img.shields.io/badge/sürüm-v1.1-blue?style=flat-square)
 
 <br>
 
@@ -19,7 +19,7 @@
 <br>
 
 *Telefonun **ana ekranı (launcher)** olarak kurulur: PC'yi aç, kapat, uyu, sesini ve parlaklığını ayarla,
-FPS/CPU/sıcaklığı canlı izle, Notion tarzı notlarını tut — hepsi tek uygulamada.*
+FPS/CPU/sıcaklığı canlı izle, **telefon kamerasını PC webcam'i olarak kullan**, Notion tarzı notlarını tut — hepsi tek uygulamada.*
 
 </div>
 
@@ -59,8 +59,10 @@ FPS/CPU/sıcaklığı canlı izle, Notion tarzı notlarını tut — hepsi tek u
 | **📈 Anlık Takip** | FPS, CPU %, CPU sıcaklığı, GPU %, GPU sıcaklığı, VRAM, RAM, Disk, indirme/yükleme hızı, işlem sayısı, sistem süresi, laptop bataryası |
 | **📝 Çalışma Alanı** | Notion benzeri sayfalar: emoji ikon, başlık, metin, yapılacaklar, madde, alıntı, ayırıcı — taşı, çoğalt, sil, **otomatik kaydedilir** |
 | **🚀 PC'de Aç** | URL / klasör / exe başlat, metni bilgisayarın panosuna gönder, PC'deki uygulamaları telefondan çalıştır |
+| **📷 Webcam** | Telefon kamerasını PC'nin webcam'i olarak yayınla — PC'de önizleme + **OBS Virtual Camera** (360p/480p/720p, ön/arka kamera, fener) |
+| **🎨 Tema** | Açık / Koyu / **Sistem** (telefonun ayarını izler) — Ayarlar'dan tek dokunuşla |
 | **🔌 Otomatik Eşleşme** | Kablo takılınca `adb reverse` ile **~4 saniyede** bağlanır; kablosuzken UDP beacon ile PC'nin IP'sini bulur; koparsa kendiliğinden yeniden dener |
-| **🏠 Launcher** | Ana ekran uygulaması olarak kurulur (`HOME` intent), 4 sekmeli, tek elle kullanım |
+| **🏠 Launcher** | Ana ekran uygulaması olarak kurulur (`HOME` intent), 5 sekmeli, tek elle kullanım |
 | **🪶 Hafif** | 1 sn'lik telemetri, PC'de tek arka plan iş parçacığı, telefonda Room/DB **yok** (yalnızca JSON dosya + tek WebSocket) — eski cihazlarda akıcı |
 
 ---
@@ -102,12 +104,12 @@ FPS/CPU/sıcaklığı canlı izle, Notion tarzı notlarını tut — hepsi tek u
 
 ### 4.1 — Hızlı Başlangıç (hazır dosyalar)
 
-Hazır dosyalar **[Releases → v1.0](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/tag/v1.0)** sayfasında (tek tıkla indirilir):
+Hazır dosyalar **[Releases → v1.1](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/tag/v1.1)** sayfasında (tek tıkla indirilir):
 
 | Dosya | Boyut | Nereye |
 |---|---|---|
-| [`PC-Kontrol-Paneli.exe`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.0/PC-Kontrol-Paneli.exe) | ≈69 MB | **Bilgisayara** (tek dosya, Python gerekmez) |
-| [`PC-Kontrol-Paneli-v1.0.apk`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.0/PC-Kontrol-Paneli-v1.0.apk) | ≈1,3 MB | **Telefona** (imzalı, R8 ile küçültülmüş) |
+| [`PC-Kontrol-Paneli.exe`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1/PC-Kontrol-Paneli.exe) | ≈69 MB | **Bilgisayara** (tek dosya, Python gerekmez) |
+| [`PC-Kontrol-Paneli-v1.1.apk`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1/PC-Kontrol-Paneli-v1.1.apk) | ≈1,3 MB | **Telefona** (imzalı, R8 ile küçültülmüş) |
 
 **3 adım:**
 
@@ -125,7 +127,7 @@ Hazır dosyalar **[Releases → v1.0](https://github.com/ibrahimerenkaratasliogl
 
 **Yol A — `.exe` ile (önerilen, Python gerekmez)**
 
-1. [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.0/PC-Kontrol-Paneli.exe) `PC-Kontrol-Paneli.exe` dosyasını indir, herhangi bir yere koy (örn. `C:\PC Kontrol`).
+1. [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1/PC-Kontrol-Paneli.exe) `PC-Kontrol-Paneli.exe` dosyasını indir, herhangi bir yere koy (örn. `C:\PC Kontrol`).
 2. Çift tıkla → **Yönetici** isteğini *Evet* ile onayla (parlaklık/WMI için gerekir).
 3. Konsol penceresinde `Mobil -> PC kontrol paneli sunucusu` yazıyorsa **hazır**.
 
@@ -181,7 +183,7 @@ Beklenen çıktı: cihaz satırı (`... device`) ve `tcp:5070 tcp:5070`.
 
 ### 4.4 — Android uygulamasını kur (APK)
 
-**A — Hazır APK (en kolay):** [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.0/PC-Kontrol-Paneli-v1.0.apk) `PC-Kontrol-Paneli-v1.0.apk` dosyasını indir, telefona at → kur.
+**A — Hazır APK (en kolay):** [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1/PC-Kontrol-Paneli-v1.1.apk) `PC-Kontrol-Paneli-v1.1.apk` dosyasını indir, telefona at → kur.
 
 **B — Kendin derle (3 yol):**
 
@@ -247,9 +249,10 @@ python -m PyInstaller --noconfirm --clean --onefile --console --name "PC-Kontrol
 | Sekme | Ne yaparsın |
 |---|---|
 | **🎛 Panel** | FPS, CPU/GPU sıcaklığı, CPU·RAM·DISK·Ağ kutuları, sistem süresi, bağlantı rozeti |
+| **📷 Kamera** | Telefon kamerasını PC webcam'i olarak yayınla — çözünürlük (360p/480p/720p), ön/arka kamera, fener; PC'de önizleme + OBS sanal kamera |
 | **⚡ Kontrol** | 8 güç düğmesi (onay sorar), parlaklık/ses slider, medya, PC'de aç, uygulama başlat |
 | **📝 Çalışma** | Sayfalar, görevler ve notlar — telefonda saklanır, **otomatik kaydedilir** |
-| **⚙️ Ayarlar** | Bağlantı durumu, `adb` cihaz listesi, elle IP, launcher ayarı, titreşim/ekran tercihleri, Wake-on-LAN |
+| **⚙️ Ayarlar** | Bağlantı durumu, `adb` cihaz listesi, elle IP, **tema (Sistem/Açık/Koyu)**, launcher ayarı, titreşim/ekran tercihleri, Wake-on-LAN |
 
 ### Eşleşme sırası (otomatik)
 
@@ -291,8 +294,13 @@ Tek WebSocket (`5070`) + JSON. Sunucu → telefon her saniye `stats` yollar.
 {"action":"launch","target":"C:\\...\\app.exe"}
 {"action":"open","target":"https://example.com"}
 {"action":"clipboard","text":"metin"}
+{"action":"video_start","fps":15}  // webcam yayınını başlat · video_stop · video_status
 {"action":"apps"}  {"action":"info"}  {"action":"volume_get"}  {"action":"brightness_get"}
 ```
+
+**Webcam akışı:** telefon kareleri aynı WebSocket üzerinden **binary frame** (JPEG) olarak yollar;
+sunucu önizleme penceresini açar ve kuruluysa **OBS Virtual Camera**'ya yansıtır.
+Durum `{"type":"video_status","active":…,"fps":…,"virtual":…}` olarak telefona bildirilir.
 
 **Wake-on-LAN** doğrudan telefondan UDP sihirli paketle gönderilir (sunucu kapalıyken de çalışır);
 MAC adresi `info` mesajında otomatik gelir, gerekirse Ayarlar'dan elle girilir.
@@ -338,7 +346,9 @@ MAC adresi `info` mesajında otomatik gelir, gerekirse Ayarlar'dan elle girilir.
 ├── pc-server/                   Windows tarafı (Python)
 │   ├── kpnl/
 │   │   ├── __main__.py         giriş (python -m kpnl)
-│   │   ├── server.py           WebSocket sunucu + protokol
+│   │   ├── server.py           WebSocket sunucu + protokol (binary kareler dahil)
+│   │   ├── video.py            webcam: önizleme + OBS sanal kamera besleme
+│   │   ├── vcam.py             OBS Virtual Camera çıkışı (pyvirtualcam gerekmez)
 │   │   ├── stats.py            telemetri (CPU/GPU/SICAKLIK/FPS/RAM)
 │   │   ├── controls.py         güç / parlaklık / ses / medya
 │   │   ├── bridge.py           adb reverse + UDP beacon (otomatik eşleşme)
@@ -350,10 +360,12 @@ MAC adresi `info` mesajında otomatik gelir, gerekirse Ayarlar'dan elle girilir.
 │   ├── otomatik-build.ps1       JDK+SDK+Gradle indirip APK üreten betik
 │   └── app/src/main/java/com/kontrol/panel/
 │       ├── MainActivity.kt      sekmeler + launcher
-│       ├── core/Connection.kt   otomatik eşleşme + WebSocket
+│       ├── core/Connection.kt   otomatik eşleşme + WebSocket + kare gönderimi
 │       ├── core/WakeOnLan.kt    bilgisayarı açma (sihirli paket)
 │       ├── core/Workspace.kt    Notion benzeri notlar (JSON)
-│       └── ui/                  Panel · Kontrol · Çalışma · Ayarlar
+│       ├── ui/Camera.kt         webcam yayın ekranı (CameraX)
+│       ├── ui/theme/Theme.kt    açık/koyu palet + tema seçimi
+│       └── ui/                  Panel · Kamera · Kontrol · Çalışma · Ayarlar
 ├── README.md · LICENSE · .gitignore
 ```
 
@@ -366,7 +378,7 @@ MAC adresi `info` mesajında otomatik gelir, gerekirse Ayarlar'dan elle girilir.
 Kod düzenlemek için **VS Code** + `Python` ve `Kotlin` eklentileri yeterlidir.
 Değişiklik sonrası APK'yi `mobile\otomatik-build.ps1` ile yeniden derleyebilirsin.
 
-**Yol haritası fikirleri:** görev hatırlatıcısı, karanlık/aydınlık tema, çoklu PC desteği,
+**Yol haritası fikirleri:** görev hatırlatıcısı, çoklu PC desteği,
 ekran görüntüsü/işlem seçici, Türkçe/İngilizce dil seçimi.
 
 <br>

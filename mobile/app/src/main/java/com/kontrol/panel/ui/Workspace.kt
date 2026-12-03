@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
@@ -32,8 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -61,6 +62,7 @@ import com.kontrol.panel.ui.theme.Surface1
 import com.kontrol.panel.ui.theme.Surface2
 import com.kontrol.panel.ui.theme.TextPrimary
 import com.kontrol.panel.ui.theme.TextSecondary
+import com.kontrol.panel.ui.theme.onColor
 
 private val EMOJIS = listOf("📄", "📝", "✅", "🎯", "💡", "📚", "💼", "🚀", "🧠", "🛒", "🏋️", "🌍", "💰", "🎧", "🏠")
 
@@ -77,8 +79,8 @@ fun WorkspaceScreen(repo: WorkspaceRepo) {
     Column(Modifier.fillMaxSize()) {
         // --------------------------------------------------- sayfa sekmeleri
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             items(pages, key = { it.id }) { p ->
                 val active = p.id == page?.id
@@ -92,7 +94,7 @@ fun WorkspaceScreen(repo: WorkspaceRepo) {
                             RoundedCornerShape(50)
                         )
                         .clickable { repo.setActive(p.id) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .padding(horizontal = 11.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(p.icon, fontSize = 14.sp)
@@ -112,7 +114,7 @@ fun WorkspaceScreen(repo: WorkspaceRepo) {
                         .background(Surface2)
                         .border(1.dp, Stroke, RoundedCornerShape(50))
                         .clickable { repo.addPage() }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .padding(horizontal = 11.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Rounded.Add, null, tint = Accent, modifier = Modifier.size(16.dp))
@@ -131,7 +133,7 @@ fun WorkspaceScreen(repo: WorkspaceRepo) {
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 140.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // --------------------------------------------------- sayfa başlığı
@@ -139,39 +141,43 @@ fun WorkspaceScreen(repo: WorkspaceRepo) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         page.icon,
-                        fontSize = 34.sp,
+                        fontSize = 28.sp,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(10.dp))
                             .clickable { showIcons.value = !showIcons.value }
                             .padding(4.dp)
                     )
                     Spacer(Modifier.width(6.dp))
-                    TextField(
+                    BasicTextField(
                         value = page.title,
                         onValueChange = { repo.updateTitle(page.id, it) },
+                        modifier = Modifier.weight(1f),
                         textStyle = MaterialTheme.typography.headlineMedium.copy(
                             color = TextPrimary, fontWeight = FontWeight.Bold
                         ),
-                        modifier = Modifier.weight(1f),
                         singleLine = true,
-                        colors = transparentColors()
+                        cursorBrush = SolidColor(Accent),
+                        decorationBox = { inner -> Box { inner() } }
                     )
-                    IconButton(onClick = { repo.deletePage(page.id) }) {
-                        Icon(Icons.Rounded.Delete, "Sayfayı sil", tint = TextSecondary)
+                    IconButton(
+                        onClick = { repo.deletePage(page.id) },
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(Icons.Rounded.Delete, "Sayfayı sil", tint = TextSecondary, modifier = Modifier.size(20.dp))
                     }
                 }
                 if (showIcons.value) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(EMOJIS) { e ->
                             Text(
-                                e, fontSize = 22.sp,
+                                e, fontSize = 20.sp,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .clickable {
                                         repo.updateIcon(page.id, e)
                                         showIcons.value = false
                                     }
-                                    .padding(6.dp)
+                                    .padding(5.dp)
                             )
                         }
                     }
@@ -199,11 +205,11 @@ fun WorkspaceScreen(repo: WorkspaceRepo) {
 
             // ------------------------------------------------------ ekleme çubuğu
             item {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(6.dp))
                 GlassCard(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Blok ekle:", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(6.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier
@@ -220,7 +226,7 @@ fun WorkspaceScreen(repo: WorkspaceRepo) {
 
             item {
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
@@ -241,11 +247,11 @@ fun WorkspaceScreen(repo: WorkspaceRepo) {
 private fun AddChip(type: BlockType, onClick: () -> Unit) {
     Row(
         Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(Surface2)
-            .border(1.dp, Stroke, RoundedCornerShape(10.dp))
+            .border(1.dp, Stroke, RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .padding(horizontal = 9.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(type.icon, fontSize = 12.sp, color = Accent2)
@@ -266,74 +272,67 @@ private fun BlockRow(pageId: String, block: Block, repo: WorkspaceRepo, index: I
                         onCheckedChange = { repo.toggleBlock(pageId, block.id) },
                         colors = CheckboxDefaults.colors(
                             checkedColor = Accent, uncheckedColor = Stroke,
-                            checkmarkColor = Color.Black
+                            checkmarkColor = Accent.onColor()
                         )
                     )
-                    TextField(
+                    BlockField(
                         value = block.text,
                         onValueChange = { repo.updateBlock(pageId, block.id, it) },
-                        placeholder = { Text("Yapılacak…", color = TextSecondary) },
+                        placeholder = "Yapılacak…",
                         modifier = Modifier.weight(1f),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        style = MaterialTheme.typography.bodyLarge.copy(
                             color = if (done) TextSecondary else TextPrimary,
                             textDecoration = if (done) TextDecoration.LineThrough else null
-                        ),
-                        colors = transparentColors()
+                        )
                     )
                 }
-                BlockType.HEADING -> TextField(
+                BlockType.HEADING -> BlockField(
                     value = block.text,
                     onValueChange = { repo.updateBlock(pageId, block.id, it) },
                     modifier = Modifier.weight(1f),
-                    textStyle = MaterialTheme.typography.titleLarge.copy(
+                    style = MaterialTheme.typography.titleLarge.copy(
                         color = TextPrimary, fontWeight = FontWeight.Bold
-                    ),
-                    colors = transparentColors()
+                    )
                 )
                 BlockType.QUOTE -> Row(Modifier.weight(1f)) {
                     Box(
                         Modifier
                             .width(3.dp)
-                            .height(46.dp)
+                            .height(34.dp)
                             .background(Pink, RoundedCornerShape(4.dp))
                     )
                     Spacer(Modifier.width(8.dp))
-                    TextField(
+                    BlockField(
                         value = block.text,
                         onValueChange = { repo.updateBlock(pageId, block.id, it) },
                         modifier = Modifier.weight(1f),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        style = MaterialTheme.typography.bodyLarge.copy(
                             color = TextSecondary, fontStyle = FontStyle.Italic
-                        ),
-                        colors = transparentColors()
+                        )
                     )
                 }
                 BlockType.BULLET -> Row(Modifier.weight(1f)) {
-                    Text("•", color = Accent, fontSize = 20.sp, modifier = Modifier.padding(top = 12.dp))
+                    Text("•", color = Accent, fontSize = 16.sp, modifier = Modifier.padding(top = 5.dp))
                     Spacer(Modifier.width(6.dp))
-                    TextField(
+                    BlockField(
                         value = block.text,
                         onValueChange = { repo.updateBlock(pageId, block.id, it) },
-                        modifier = Modifier.weight(1f),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = TextPrimary),
-                        colors = transparentColors()
+                        modifier = Modifier.weight(1f)
                     )
                 }
-                BlockType.DIVIDER -> Box(Modifier.weight(1f).padding(top = 20.dp)) {
+                BlockType.DIVIDER -> Box(Modifier.weight(1f).padding(top = 8.dp)) {
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .height(2.dp)
-                            .background(Stroke, RoundedCornerShape(2.dp))
+                            .height(1.dp)
+                            .background(Stroke, RoundedCornerShape(1.dp))
                     )
                 }
-                else -> TextField(
+                else -> BlockField(
                     value = block.text,
                     onValueChange = { repo.updateBlock(pageId, block.id, it) },
-                    placeholder = { Text("Not yaz…", color = TextSecondary) },
-                    modifier = Modifier.weight(1f),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = TextPrimary),
-                    colors = transparentColors()
+                    placeholder = "Not yaz…",
+                    modifier = Modifier.weight(1f)
                 )
             }
 
@@ -359,15 +358,28 @@ private fun BlockRow(pageId: String, block: Block, repo: WorkspaceRepo, index: I
     }
 }
 
+/** Yogun blok metni alani: asgari yukseklik yerine metin satiri kadar yer kaplar. */
 @Composable
-private fun transparentColors() = TextFieldDefaults.colors(
-    focusedContainerColor = Color.Transparent,
-    unfocusedContainerColor = Color.Transparent,
-    disabledContainerColor = Color.Transparent,
-    focusedIndicatorColor = Color.Transparent,
-    unfocusedIndicatorColor = Color.Transparent,
-    disabledIndicatorColor = Color.Transparent,
-    cursorColor = Accent,
-    focusedTextColor = TextPrimary,
-    unfocusedTextColor = TextPrimary
-)
+private fun BlockField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodyLarge.copy(color = TextPrimary),
+    placeholder: String? = null
+) {
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        textStyle = style,
+        cursorBrush = SolidColor(Accent),
+        decorationBox = { inner ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (placeholder != null && value.isEmpty()) {
+                    Text(placeholder, style = style.copy(color = TextSecondary))
+                }
+                inner()
+            }
+        }
+    )
+}

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
+import okio.ByteString.Companion.toByteString
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -175,6 +176,8 @@ object Connection {
                 ws = webSocket
                 state.value = ConnState(mode, url.removePrefix("ws://").removeSuffix("/"), "bağlı")
                 reconnectDelay = 1500L
+                // PC'de açık bir kamera penceresi varsa hemen telefona yansısın
+                requestVideoStatus()
                 opened.countDown()
             }
 
@@ -189,12 +192,14 @@ object Connection {
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                 if (ws === webSocket) ws = null
                 statsFresh.value = false
+                videoStatus.value = VideoStatus()
                 opened.countDown()
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 failed.set(true)
                 if (ws === webSocket) ws = null
+                videoStatus.value = VideoStatus()
                 opened.countDown()
             }
         }
@@ -252,6 +257,16 @@ object Connection {
                         localBrightness.value = o.optInt("value")
                     }
                 }
+                "video_status" -> {
+                    // PC'nin kamerası hakkında bilgi (açık mı, fps, sanal webcam var mı)
+                    videoStatus.value = VideoStatus(
+                        active = o.optBoolean("active"),
+                        fps = o.optDouble("fps", 0.0).toFloat(),
+                        size = o.optString("size", ""),
+                        virtual = o.optString("virtual", ""),
+                        error = o.optString("error", "")
+                    )
+                }
             }
         } catch (e: Exception) {
             Log.d(TAG, "mesaj hatası: ${e.message}")
@@ -284,6 +299,28 @@ object Connection {
     fun requestApps(refresh: Boolean = false) =
         sendRaw(JSONObject().put("action", "apps").put("refresh", refresh))
     fun requestInfo() = send("info")
+
+    // --------------------------------------------------------- kamera (webcam)
+    /** PC'nin kamera penceresi durumu (video_status mesajından gelir). */
+    val videoStatus = MutableStateFlow(VideoStatus())
+
+    /** Telefon kamerası karesini (JPEG) PC'ye binary frame olarak gönderir. */
+    fun sendFrame(jpeg: ByteArray): Boolean {
+        val s = ws ?: return false
+        return try {
+            s.send(jpeg.toByteString())
+        } catch (e: Exception) {
+            Log.d(TAG, "kare gönderilemedi: ${e.message}")
+            false
+        }
+    }
+
+    fun startVideo(fps: Int = 15) = sendRaw(
+        JSONObject().put("action", "video_start").put("fps", fps)
+    )
+
+    fun stopVideo() = send("video_stop")
+    fun requestVideoStatus() = send("video_status")
 
     fun setBrightness(v: Int) {
         localBrightness.value = v

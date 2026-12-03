@@ -111,3 +111,12 @@ data class ConnState(
     val server: String = "",
     val message: String = "aranıyor…"
 )
+
+/** PC'nin kamera (webcam) penceresi durumu — video_status mesajından gelir. */
+data class VideoStatus(
+    val active: Boolean = false,
+    val fps: Float = 0f,
+    val size: String = "",
+    val virtual: String = "",
+    val error: String = ""
+)

@@ -1,3 +1,7 @@
+param(
+    [switch]$Release    # -Release → assembleRelease (imzalı) + dist/ kopyalama
+)
+
 $ErrorActionPreference = 'Continue'
 $T = "$env:TEMP\andbuild"
 New-Item -ItemType Directory -Force -Path $T | Out-Null
@@ -70,13 +74,34 @@ android.nonTransitiveRClass=true
 kotlin.code.style=official
 "@ -Encoding ASCII
 
-Write-Output "== assembleDebug =="
+# Sürüm adını build.gradle.kts'ten oku (dist dosya adı için)
+$ver = "1.1"
+$gradleKts = Get-Content "$src\app\build.gradle.kts" -Raw
+if ($gradleKts -match 'versionName\s*=\s*"([^"]+)"') { $ver = $Matches[1] }
+
+$task = if ($Release) { "assembleRelease" } else { "assembleDebug" }
+Write-Output "== $task =="
 Push-Location $dst
 $env:ANDROID_HOME = "$T\sdk"
-& "$T\gradle\gradle-8.9\bin\gradle.bat" --no-daemon --console=plain :app:assembleDebug 2>&1 | ForEach-Object { "$_" }
+& "$T\gradle\gradle-8.9\bin\gradle.bat" --no-daemon --console=plain ":app:$task" 2>&1 | ForEach-Object { "$_" }
 $code = $LASTEXITCODE
 Pop-Location
 Write-Output "EXITCODE=$code"
 Get-ChildItem "$dst\app\build\outputs\apk" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName, Length | Format-List
+
+# Release APK'yi dist/ altına kopyala
+if ($Release -and $code -eq 0) {
+    $built = Get-ChildItem "$dst\app\build\outputs\apk\release" -Filter *.apk -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($built) {
+        $dist = Join-Path (Split-Path $PSScriptRoot -Parent) "dist"
+        New-Item -ItemType Directory -Force -Path $dist | Out-Null
+        $out = Join-Path $dist "PC-Kontrol-Paneli-v$ver.apk"
+        Copy-Item $built.FullName $out -Force
+        Write-Output "APK kopyalandi: $out"
+    } else {
+        Write-Output "HATA: release APK bulunamadi"
+        $code = 1
+    }
+}
 Write-Output "== bitti =="
 exit $code

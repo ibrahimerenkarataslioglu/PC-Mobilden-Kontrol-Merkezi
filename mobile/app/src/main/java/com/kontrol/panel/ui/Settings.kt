@@ -4,16 +4,22 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
@@ -37,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -52,9 +59,12 @@ import com.kontrol.panel.ui.theme.Accent
 import com.kontrol.panel.ui.theme.Accent2
 import com.kontrol.panel.ui.theme.Good
 import com.kontrol.panel.ui.theme.Stroke
+import com.kontrol.panel.ui.theme.StrokeSoft
+import com.kontrol.panel.ui.theme.Surface2
 import com.kontrol.panel.ui.theme.TextPrimary
 import com.kontrol.panel.ui.theme.TextSecondary
 import com.kontrol.panel.ui.theme.Warn
+import com.kontrol.panel.ui.theme.onColor
 
 @Composable
 fun SettingsScreen() {
@@ -65,23 +75,24 @@ fun SettingsScreen() {
     val manualIp by Connection.manualIp.collectAsState()
     val haptics by com.kontrol.panel.core.Prefs.haptics.collectAsState()
     val keepAwake by com.kontrol.panel.core.Prefs.awake.collectAsState()
+    val themeMode by com.kontrol.panel.core.Prefs.themeMode.collectAsState()
 
     var ipField by remember(manualIp) { mutableStateOf(manualIp ?: "") }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp
+            start = 12.dp, end = 12.dp, top = 10.dp, bottom = 96.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
             SectionTitle("Bağlantı")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             GlassCard(Modifier.fillMaxWidth(), gradient = true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Wifi, null, tint = Accent)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         val (t, c) = when (conn.mode) {
                             ConnMode.USB -> "USB kablo ile bağlı" to Good
@@ -98,14 +109,18 @@ fun SettingsScreen() {
                             color = TextSecondary, style = MaterialTheme.typography.labelSmall
                         )
                     }
-                    OutlinedButton(onClick = { Connection.reconnect() }) {
-                        Icon(Icons.Rounded.Refresh, null, tint = Accent, modifier = Modifier.width(16.dp))
+                    OutlinedButton(
+                        onClick = { Connection.reconnect() },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Icon(Icons.Rounded.Refresh, null, tint = Accent, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Yenile", color = Accent)
                     }
                 }
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Pill("adb", if (info.devices.isNotEmpty()) Good else Warn)
                     Spacer(Modifier.width(8.dp))
@@ -138,7 +153,7 @@ fun SettingsScreen() {
                     "Otomatik bulma çalışmazsa PC'nin yerel IP'sini yaz (örn. 192.168.1.20)",
                     color = TextSecondary, style = MaterialTheme.typography.labelSmall, lineHeight = 16.sp
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = ipField,
@@ -146,15 +161,18 @@ fun SettingsScreen() {
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                         placeholder = { Text("192.168.1.20", color = TextSecondary) },
+                        shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Accent, unfocusedBorderColor = Stroke,
                             focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
                             cursorColor = Accent
                         )
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                     Button(
                         onClick = { Connection.setManualIp(ipField) },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Accent2)
                     ) { Text("Kaydet") }
                 }
@@ -164,14 +182,25 @@ fun SettingsScreen() {
         // --------------------------------------------------------- tercihler
         item {
             SectionTitle("Tercihler")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             GlassCard(Modifier.fillMaxWidth()) {
+                Text("Tema", color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "Sistem modu telefonun ayarını izler",
+                    color = TextSecondary, style = MaterialTheme.typography.labelSmall
+                )
+                Spacer(Modifier.height(8.dp))
+                ThemeSegmentRow(themeMode) { com.kontrol.panel.core.Prefs.setThemeMode(it) }
+                Spacer(Modifier.height(12.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(StrokeSoft))
+                Spacer(Modifier.height(10.dp))
                 ToggleRow(
                     title = "Titreşim geri bildirimi",
                     sub = "Butonlarda hafif titreşim",
                     checked = haptics
                 ) { com.kontrol.panel.core.Prefs.setHaptics(it) }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 ToggleRow(
                     title = "Ekranı açık tut",
                     sub = "Panel açıkken telefon uyumasın",
@@ -183,7 +212,7 @@ fun SettingsScreen() {
         // -------------------------------------------------- launcher ayarı
         item {
             SectionTitle("Launcher Ayarı")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 Text(
                     "Bu uygulamayı telefonun ana ekranı (launcher) yapmak için:",
@@ -195,22 +224,30 @@ fun SettingsScreen() {
                         "2. Ana ekran uygulaması → PC Kontrol seç",
                     color = TextSecondary, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp
                 )
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Settings.ACTION_SETTINGS))
-                        }
-                    }) { Text("Ayarlara git", color = Accent) }
-                    OutlinedButton(onClick = {
-                        runCatching {
-                            val i = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
-                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            context.startActivity(i)
-                        }.onFailure {
-                            Toast.makeText(context, "Ayarlar açılamadı", Toast.LENGTH_SHORT).show()
-                        }
-                    }) { Text("Varsayılanlar", color = Accent) }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) { Text("Ayarlara git", color = Accent) }
+                    OutlinedButton(
+                        onClick = {
+                            runCatching {
+                                val i = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+                                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(i)
+                            }.onFailure {
+                                Toast.makeText(context, "Ayarlar açılamadı", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) { Text("Varsayılanlar", color = Accent) }
                 }
             }
         }
@@ -218,47 +255,57 @@ fun SettingsScreen() {
         // ------------------------------------------------- Wake-on-LAN
         item {
             SectionTitle("Bilgisayarı Aç (Wake-on-LAN)")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             WoLCard()
         }
 
         // ------------------------------------------------------------- PC
         item {
             SectionTitle("Bilgisayar")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 InfoRow("Bilgisayar adı", info.host.ifEmpty { "—" })
                 InfoRow("Sunucu sürümü", info.version.ifEmpty { "—" })
                 InfoRow("Yetki", if (info.admin) "Yönetici" else "Standart")
                 InfoRow("FPS kaynağı", info.fpsSource ?: "kapat / bulunamadı")
-                InfoRow("Yerel IP", info.ip.ifEmpty { serverIp ?: "—" })
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
-                        Connection.requestApps(refresh = true)
-                        Connection.requestInfo()
-                        Toast.makeText(context, "Yenilendi", Toast.LENGTH_SHORT).show()
-                    }) { Text("Listeleri yenile", color = Accent) }
-                    OutlinedButton(onClick = {
-                        runCatching {
-                            val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com"))
-                            context.startActivity(i)
-                        }
-                    }) { Text("Yardım", color = Accent2) }
+                InfoRow("Yerel IP", info.ip.ifEmpty { serverIp ?: "—" }, divider = false)
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            Connection.requestApps(refresh = true)
+                            Connection.requestInfo()
+                            Toast.makeText(context, "Yenilendi", Toast.LENGTH_SHORT).show()
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) { Text("Listeleri yenile", color = Accent) }
+                    OutlinedButton(
+                        onClick = {
+                            runCatching {
+                                val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com"))
+                                context.startActivity(i)
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) { Text("Yardım", color = Accent2) }
                 }
             }
         }
 
         item {
-            GlassCard(Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Info, null, tint = Accent2)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "PC Kontrol Paneli v1.0 · hafif mod · yerel veri",
-                        color = TextSecondary, style = MaterialTheme.typography.labelSmall
-                    )
-                }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 2.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Rounded.Info, null, tint = TextSecondary, modifier = Modifier.size(12.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    "PC Kontrol Paneli v1.1 · hafif mod · yerel veri",
+                    color = TextSecondary, style = MaterialTheme.typography.labelSmall
+                )
             }
         }
     }
@@ -295,7 +342,7 @@ private fun WoLCard() {
                 "MAC adresi PC açıkken otomatik gelir.",
             color = TextSecondary, style = MaterialTheme.typography.labelSmall, lineHeight = 17.sp
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = mac,
             onValueChange = { mac = it },
@@ -303,13 +350,14 @@ private fun WoLCard() {
             placeholder = { Text("AA:BB:CC:DD:EE:FF", color = TextSecondary) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Accent, unfocusedBorderColor = Stroke,
                 focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
                 cursorColor = Accent
             )
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = ip,
             onValueChange = { ip = it },
@@ -317,19 +365,22 @@ private fun WoLCard() {
             placeholder = { Text("192.168.1.20", color = TextSecondary) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Accent, unfocusedBorderColor = Stroke,
                 focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
                 cursorColor = Accent
             )
         )
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(
                 onClick = {
                     prefs.edit().putString("mac", mac.trim()).putString("wol_ip", ip.trim()).apply()
                     Toast.makeText(context, "Kaydedildi", Toast.LENGTH_SHORT).show()
                 },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Accent2)
             ) { Text("Kaydet") }
             Button(
@@ -341,20 +392,66 @@ private fun WoLCard() {
                         Toast.LENGTH_SHORT
                     ).show()
                 },
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Good)
-            ) { Text("Bilgisayarı Aç", color = Color.Black) }
+            ) { Text("Bilgisayarı Aç", color = Good.onColor()) }
         }
     }
 }
 
 @Composable
-private fun InfoRow(k: String, v: String) {    Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+private fun InfoRow(k: String, v: String, divider: Boolean = true) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 3.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(k, color = TextSecondary, style = MaterialTheme.typography.bodyMedium)
+            Text(v, color = TextPrimary, style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold)
+        }
+        if (divider) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(StrokeSoft))
+        }
+    }
+}
+
+/** Sistem / Açık / Koyu üçlü tema seçici segmenti. */
+@Composable
+private fun ThemeSegmentRow(selected: String, onSelect: (String) -> Unit) {
+    val options = listOf(
+        "system" to "Sistem",
+        "light" to "Açık",
+        "dark" to "Koyu",
+    )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Surface2)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(k, color = TextSecondary, style = MaterialTheme.typography.bodyMedium)
-        Text(v, color = TextPrimary, style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold)
+        options.forEach { (key, label) ->
+            val active = selected == key
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(if (active) Accent.copy(alpha = 0.18f) else Color.Transparent)
+                    .clickable { onSelect(key) }
+                    .padding(vertical = 7.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label,
+                    color = if (active) Accent else TextSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
+                )
+            }
+        }
     }
 }
 

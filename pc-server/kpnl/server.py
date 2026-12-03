@@ -11,7 +11,7 @@ import websockets
 
 from . import PORT, __version__
 from . import apps as apps_mod
-from . import bridge, controls
+from . import bridge, controls, video
 from .stats import sampler
 
 log = logging.getLogger("kpnl")
@@ -97,6 +97,15 @@ def _handle_action(msg: dict) -> dict:
         }
     elif a == "ping":
         return {"type": "result", "action": "ping", "ok": True, "t": time.time()}
+    elif a == "video_start":
+        fps = int(msg.get("fps", 15) or 15)
+        res = video.start(fps)
+        return {"type": "result", "action": a, **res}
+    elif a == "video_stop":
+        res = video.stop()
+        return {"type": "result", "action": a, **res}
+    elif a == "video_status":
+        return {"type": "video_status", **video.status()}
     else:
         return {"type": "result", "action": a, "ok": False, "info": "bilinmeyen eylem"}
 
@@ -111,6 +120,10 @@ async def handler(ws):
         await _send_async(ws, {"type": "stats", **sampler.snapshot()})
 
         async for raw in ws:
+            if isinstance(raw, bytes):
+                # Telefon kamerasından gelen JPEG karesi (binary frame)
+                video.feed(raw)
+                continue
             try:
                 msg = json.loads(raw)
             except Exception:
@@ -134,15 +147,26 @@ async def handler(ws):
 
 
 async def _broadcaster():
+    vprev: bool | None = None
     while True:
         await asyncio.sleep(1.0)
+        vactive = video.active()
+        vchanged = vprev is not None and vactive != vprev
+        vprev = vactive
         if not _clients:
             continue
         msg = {"type": "stats", **sampler.snapshot()}
         payload = json.dumps(msg, ensure_ascii=False)
+        vpayload = None
+        # Kamera açıkken her saniye; açılıp/kapanınca da tek seferlik bildir
+        if vactive or vchanged:
+            vpayload = json.dumps({"type": "video_status", **video.status()},
+                                  ensure_ascii=False)
         for ws in list(_clients):
             try:
                 await ws.send(payload)
+                if vpayload:
+                    await ws.send(vpayload)
             except Exception:
                 _clients.discard(ws)
 

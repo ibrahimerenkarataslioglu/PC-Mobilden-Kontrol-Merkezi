@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -66,6 +67,7 @@ import com.kontrol.panel.ui.theme.Surface1
 import com.kontrol.panel.ui.theme.TextPrimary
 import com.kontrol.panel.ui.theme.TextSecondary
 import com.kontrol.panel.ui.theme.Warn
+import com.kontrol.panel.ui.theme.onColor
 
 private data class PowerAction(
     val key: String,
@@ -75,7 +77,8 @@ private data class PowerAction(
     val confirm: String
 )
 
-private val POWERS = listOf(
+// Tema renkleri CompositionLocal'den geldiği için composable erişimle okunur.
+private val POWERS: List<PowerAction> @Composable get() = listOf(
     PowerAction("shutdown", "Kapat", "⏻", Bad, "Bilgisayar 3 saniye içinde kapatılacak. Emin misin?"),
     PowerAction("restart", "Yeniden Başlat", "⟳", Accent2, "Bilgisayar yeniden başlatılacak. Emin misin?"),
     PowerAction("sleep", "Uyku", "🌙", Accent, "Bilgisayar uyku moduna alınacak."),
@@ -127,17 +130,17 @@ fun ControlsScreen() {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp
+            start = 12.dp, end = 12.dp, top = 10.dp, bottom = 96.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // -------------------------------------------------------- güç
         item {
             SectionTitle("Güç Kontrolü")
-            Spacer(Modifier.height(6.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Spacer(Modifier.height(4.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 POWERS.chunked(2).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         row.forEach { a ->
                             Box(Modifier.weight(1f)) {
                                 if (a.key == "wol") {
@@ -156,11 +159,11 @@ fun ControlsScreen() {
         // ---------------------------------------------------- parlaklık
         item {
             SectionTitle("Parlaklık & Ses")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("☀️", fontSize = 20.sp)
-                    Spacer(Modifier.width(10.dp))
+                    Text("☀️", fontSize = 16.sp)
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         "Parlaklık",
                         style = MaterialTheme.typography.titleMedium,
@@ -174,13 +177,13 @@ fun ControlsScreen() {
                     )
                 }
                 if (bright == null) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         "Parlaklık PC'de yönetici izniyle çalışır (start_admin.bat).",
                         style = MaterialTheme.typography.labelSmall, color = TextSecondary
                     )
                 } else {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(2.dp))
                     Slider(
                         value = briLocal.toFloat(),
                         onValueChange = { briLocal = it.toInt() },
@@ -194,17 +197,17 @@ fun ControlsScreen() {
                     )
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.VolumeUp, null, tint = Accent2)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         "Ses",
                         style = MaterialTheme.typography.titleMedium, color = TextPrimary
                     )
                     Spacer(Modifier.weight(1f))
                     if (muted) Pill("sessiz", Bad) else Spacer(Modifier.width(1.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         if (volume == null) "—" else "$volLocal%",
                         style = MaterialTheme.typography.titleMedium,
@@ -224,7 +227,7 @@ fun ControlsScreen() {
                 )
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     MiniBtn("⏮") { Connection.send("media", "key" to "prev") }
@@ -243,7 +246,7 @@ fun ControlsScreen() {
         // ------------------------------------------------------- PC'de aç
         item {
             SectionTitle("PC'de Aç")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = target,
@@ -252,16 +255,19 @@ fun ControlsScreen() {
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Rounded.Link, null, tint = Accent) },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
                     colors = fieldColors()
                 )
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(
                         onClick = {
                             Connection.send("open", "target" to target)
                             Toast.makeText(context, "Gönderildi", Toast.LENGTH_SHORT).show()
                         },
                         enabled = target.isNotBlank() && conn.mode.name != "OFFLINE",
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Accent)
                     ) { Text("PC'de aç") }
                     OutlinedTextField(
@@ -270,6 +276,7 @@ fun ControlsScreen() {
                         placeholder = { Text("panoya kopyalanacak metin", color = TextSecondary) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
                         colors = fieldColors()
                     )
                     Button(
@@ -278,6 +285,8 @@ fun ControlsScreen() {
                             clipboardText = ""
                         },
                         enabled = clipboardText.isNotBlank() && conn.mode.name != "OFFLINE",
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Accent2)
                     ) { Text("Kopyala") }
                 }
@@ -299,6 +308,7 @@ fun ControlsScreen() {
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Rounded.Apps, null, tint = Accent) },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
                 colors = fieldColors()
             )
         }
@@ -322,12 +332,12 @@ fun ControlsScreen() {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(10.dp))
                             .clickable {
                                 Connection.send("launch", "target" to app.path)
                                 Toast.makeText(context, "${app.name} başlatıldı", Toast.LENGTH_SHORT).show()
                             }
-                            .padding(vertical = 4.dp)
+                            .padding(vertical = 2.dp)
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -342,7 +352,7 @@ fun ControlsScreen() {
                                 maxLines = 1
                             )
                         }
-                        Text("▶", color = Accent, fontSize = 14.sp)
+                        Text("▶", color = Accent, fontSize = 12.sp)
                     }
                 }
             }
@@ -364,7 +374,7 @@ fun ControlsScreen() {
                         Toast.makeText(context, "${a.title} gönderildi", Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = a.color)
-                ) { Text("Evet, gönder", color = Color.Black) }
+                ) { Text("Evet, gönder", color = a.color.onColor()) }
             },
             dismissButton = {
                 TextButton(onClick = { pending = null }) { Text("Vazgeç", color = TextSecondary) }
@@ -375,6 +385,9 @@ fun ControlsScreen() {
 
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+    disabledContainerColor = Color.Transparent,
     focusedBorderColor = Accent,
     unfocusedBorderColor = Stroke,
     focusedTextColor = TextPrimary,
@@ -411,15 +424,15 @@ private fun PowerButton(a: PowerAction, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(Surface1)
-            .border(1.dp, a.color.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+            .border(1.dp, a.color.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
+            .padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(a.icon, fontSize = 18.sp, color = a.color)
+        Text(a.icon, fontSize = 16.sp, color = a.color)
         Spacer(Modifier.width(8.dp))
         Text(a.title, color = TextPrimary, style = MaterialTheme.typography.labelLarge)
     }
@@ -429,11 +442,11 @@ private fun PowerButton(a: PowerAction, onClick: () -> Unit) {
 private fun MiniBtn(icon: String, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(42.dp)
+            .size(38.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(Surface1)
             .border(1.dp, Stroke, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
-    ) { Text(icon, fontSize = 16.sp) }
+    ) { Text(icon, fontSize = 15.sp) }
 }

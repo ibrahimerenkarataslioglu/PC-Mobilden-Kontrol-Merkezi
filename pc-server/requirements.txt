@@ -8,3 +8,7 @@ monitorcontrol>=2.1.9 # Harici monitörlerde parlaklık (DDC/CI)
 # FPS ölçümü (opsiyonel ama önerilir - KPNL_NO_FPS=1 ile kapatılabilir)
 dxcam>=0.0.14
 opencv-python-headless>=4.9.0
+
+# Telefon kamerasi -> PC webcam (opsiyonel)
+# Sanal kamera, pyvirtualcam bagimliligi olmadan kpnl/vcam.py ile yapilir
+# (OBS Virtual Camera paylasimli bellek protokolu, ctypes + numpy).
