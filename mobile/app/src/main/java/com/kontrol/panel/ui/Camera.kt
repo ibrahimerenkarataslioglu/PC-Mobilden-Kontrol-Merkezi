@@ -5,7 +5,10 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.ImageFormat
 import android.graphics.Rect
+import android.graphics.SurfaceTexture
 import android.graphics.YuvImage
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -140,7 +143,19 @@ fun CameraScreen() {
         provider = p
         p.unbindAll()
 
-        val preview = Preview.Builder().build().also {
+        val previewBuilder = Preview.Builder()
+        val analysisTarget: Size
+        val legacy = isLegacyCamera(context, lensFront)
+        if (legacy) {
+            // Aktif diziyi aşmayan boyut zorunlu: aksi halde RequestThread çöküyor.
+            val safe = legacySafeSizes(context, lensFront)
+                ?: SafeSizes(Size(480, 368), Size(480, 368))
+            previewBuilder.setTargetResolution(safe.preview)
+            analysisTarget = safe.analysis
+        } else {
+            analysisTarget = Size(res.w, res.h)
+        }
+        val preview = previewBuilder.build().also {
             it.setSurfaceProvider(previewView.surfaceProvider)
         }
         val selector = CameraSelector.Builder()
@@ -151,12 +166,25 @@ fun CameraScreen() {
         if (streaming) {
             val analysis = ImageAnalysis.Builder()
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .setTargetResolution(Size(res.w, res.h))
+                .setTargetResolution(analysisTarget)
                 .build()
             analysis.setAnalyzer(executor) { proxy ->
                 handleFrame(proxy, res.quality, lastSent)
             }
             cases.add(analysis)
+        }
+        if (legacy && lensFront) {
+            // Android 6 (LEGACY) ön kamera: oturumda JPEG yüzeyi yoksa framework
+            // en-boy oranı eşleşmeyen en büyük önizlemeyi (720x480) seçiyor ve bu
+            // boyut aktif diziyi aşınca RequestThread "previewSize must not be
+            // taller than activeArray" ile çöküyor ("uygulama durdu").
+            // 672x448 (3:2) JPEG yüzeyi ekleyince framework, oranı eşleşen ve
+            // aktif dizi içinde kalan 480x320 önizlemeyi seçer.
+            cases.add(
+                androidx.camera.core.ImageCapture.Builder()
+                    .setCustomOrderedResolutions(listOf(Size(672, 448)))
+                    .build()
+            )
         }
 
         camera = try {
@@ -466,6 +494,70 @@ private suspend fun awaitProvider(context: Context): ProcessCameraProvider? =
             ContextCompat.getMainExecutor(context)
         )
     }
+
+/**
+ * Verilen yöndeki kameranın LEGACY (eski camera2 arka ucu) seviyesinde olup
+ * olmadığını söyler. LEGACY cihazlarda hedef çözünürlük vermek bilinen bir
+ * çökme nedenidir: preview boyutu aktif diziyi aşar (RequestThread crash).
+ */
+private fun isLegacyCamera(context: Context, lensFront: Boolean): Boolean = try {
+    val cm = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+    val facing = if (lensFront) CameraCharacteristics.LENS_FACING_FRONT
+        else CameraCharacteristics.LENS_FACING_BACK
+    val id = cm.cameraIdList.firstOrNull { cid ->
+        cm.getCameraCharacteristics(cid)
+            .get(CameraCharacteristics.LENS_FACING) == facing
+    } ?: return false
+    cm.getCameraCharacteristics(id)
+        .get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL) ==
+        CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY
+} catch (e: Exception) {
+    false
+}
+
+/**
+ * LEGACY donanım seviyesinde aktif diziyi aşmayan, güvenli kamera boyutları.
+ *
+ * Bu cihazlarda CameraX'in varsayılan seçimi (önizleme + analiz) kimi zaman
+ * kameranın aktif dizisini aşar ve framework, "previewSize must not be taller
+ * than activeArray" hatasıyla RequestThread'i çökertir — ön kamera geçişinde
+ * "uygulama durdu" olarak görülüyordu. Hem düz hem 90° döndürülmüş (dikey)
+ * akışta aşmamak için her iki boyut da aktif dizinin kısa kenarına sınırlanır.
+ */
+private data class SafeSizes(val preview: Size, val analysis: Size)
+
+private fun legacySafeSizes(context: Context, lensFront: Boolean): SafeSizes? {
+    return try {
+        val cm = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        val facing = if (lensFront) CameraCharacteristics.LENS_FACING_FRONT
+            else CameraCharacteristics.LENS_FACING_BACK
+        val id = cm.cameraIdList.firstOrNull { cid ->
+            cm.getCameraCharacteristics(cid)
+                .get(CameraCharacteristics.LENS_FACING) == facing
+        } ?: return null
+        val chars = cm.getCameraCharacteristics(id)
+        if (chars.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL) !=
+            CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY
+        ) return null
+
+        // Aktif dizi bilinmiyorsa muhafazakâr 480 sınırı kullanılır.
+        val array = chars.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE)
+        val limit = if (array != null) minOf(array.width(), array.height()) else 480
+
+        val map = chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+        fun pick(sizes: Array<Size>?): Size? = sizes?.asList()
+            ?.filter { it.width in 1..limit && it.height in 1..limit }
+            ?.maxByOrNull { it.width.toLong() * it.height.toLong() }
+
+        val preview = pick(map?.getOutputSizes(SurfaceTexture::class.java))
+            ?: pick(map?.getOutputSizes(ImageFormat.YUV_420_888))
+            ?: return null
+        val analysis = pick(map?.getOutputSizes(ImageFormat.YUV_420_888)) ?: preview
+        SafeSizes(preview, analysis)
+    } catch (e: Exception) {
+        null
+    }
+}
 
 /**
  * YUV_420_888 karesini JPEG'e çevirir ve PC'ye gönderir.

@@ -238,15 +238,17 @@ def _ui_loop() -> None:
                                 img, (720, max(1, int(h * 720 / w))),
                                 interpolation=cv2.INTER_AREA,
                             )
-                        dh, dw = disp.shape[:2]
-                        rgb = cv2.cvtColor(disp, cv2.COLOR_BGR2RGB)
-                        ppm = b"P6 %d %d 255\n" % (dw, dh) + rgb.tobytes()
-                        try:
-                            photo = tk.PhotoImage(
-                                data=base64.b64encode(ppm).decode("ascii"))
-                            label.configure(image=photo)
-                        except Exception as e:
-                            _err = "görüntü: %s" % e
+                        # PNG: bazı Tk sürümleri PPM base64'ü reddediyor
+                        # ("invalid color name" / "not a PNG signature").
+                        ok, png_buf = cv2.imencode(".png", disp)
+                        if ok:
+                            try:
+                                photo = tk.PhotoImage(
+                                    data=base64.b64encode(png_buf.tobytes())
+                                    .decode("ascii"))
+                                label.configure(image=photo)
+                            except Exception as e:
+                                _err = "görüntü: %s" % e
 
                     # --- sanal webcam (sabit boyut)
                     if cam is None:

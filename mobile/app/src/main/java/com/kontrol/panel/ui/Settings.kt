@@ -303,7 +303,7 @@ fun SettingsScreen() {
                 Icon(Icons.Rounded.Info, null, tint = TextSecondary, modifier = Modifier.size(12.dp))
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    "PC Kontrol Paneli v1.1 · hafif mod · yerel veri",
+                    "PC Kontrol Paneli v1.1.1 · hafif mod · yerel veri",
                     color = TextSecondary, style = MaterialTheme.typography.labelSmall
                 )
             }

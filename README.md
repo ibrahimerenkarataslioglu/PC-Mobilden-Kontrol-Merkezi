@@ -10,7 +10,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Protocol](https://img.shields.io/badge/protokol-WebSocket%20%2B%20UDP-ff69b4?style=flat-square)
 ![License](https://img.shields.io/badge/lisans-MIT-green?style=flat-square)
-![Release](https://img.shields.io/badge/sürüm-v1.1-blue?style=flat-square)
+![Release](https://img.shields.io/badge/sürüm-v1.1.1-blue?style=flat-square)
 
 <br>
 
@@ -73,9 +73,14 @@ FPS/CPU/sıcaklığı canlı izle, **telefon kamerasını PC webcam'i olarak kul
 
 <table>
 <tr>
+<td align="center"><b>📷 Kamera</b><br><img src="docs/screenshots/05-kamera.png" width="250" alt="Kamera sekmesi"><br><sub>Telefon → PC webcam · 360p/480p/720p · OBS sanal kamera</sub></td>
 <td align="center"><b>🎛 Kontrol</b><br><img src="docs/screenshots/02-kontrol.png" width="250" alt="Kontrol sekmesi"><br><sub>Güç düğmeleri · parlaklık/ses · medya · PC'de aç</sub></td>
 <td align="center"><b>📝 Çalışma</b><br><img src="docs/screenshots/03-calisma.png" width="250" alt="Çalışma sekmesi"><br><sub>Notion tarzı sayfalar, görevler, otomatik kayıt</sub></td>
-<td align="center"><b>⚙️ Ayarlar</b><br><img src="docs/screenshots/04-ayarlar.png" width="250" alt="Ayarlar sekmesi"><br><sub>Bağlantı, adb durumu, elle IP, launcher, Wake-on-LAN</sub></td>
+</tr>
+<tr>
+<td align="center"><b>⚙️ Ayarlar</b><br><img src="docs/screenshots/04-ayarlar.png" width="250" alt="Ayarlar sekmesi"><br><sub>Tema seçici · bağlantı · Wake-on-LAN</sub></td>
+<td align="center"><b>🎨 Açık tema</b><br><img src="docs/screenshots/06-tema-acik.png" width="250" alt="Açık tema"><br><sub>Sistem / Açık / Koyu — tek dokunuşla</sub></td>
+<td></td>
 </tr>
 </table>
 
@@ -104,12 +109,12 @@ FPS/CPU/sıcaklığı canlı izle, **telefon kamerasını PC webcam'i olarak kul
 
 ### 4.1 — Hızlı Başlangıç (hazır dosyalar)
 
-Hazır dosyalar **[Releases → v1.1](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/tag/v1.1)** sayfasında (tek tıkla indirilir):
+Hazır dosyalar **[Releases → v1.1.1](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/tag/v1.1.1)** sayfasında (tek tıkla indirilir):
 
 | Dosya | Boyut | Nereye |
 |---|---|---|
-| [`PC-Kontrol-Paneli.exe`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1/PC-Kontrol-Paneli.exe) | ≈69 MB | **Bilgisayara** (tek dosya, Python gerekmez) |
-| [`PC-Kontrol-Paneli-v1.1.apk`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1/PC-Kontrol-Paneli-v1.1.apk) | ≈1,3 MB | **Telefona** (imzalı, R8 ile küçültülmüş) |
+| [`PC-Kontrol-Paneli.exe`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1.1/PC-Kontrol-Paneli.exe) | ≈72 MB | **Bilgisayara** (tek dosya, Python gerekmez) |
+| [`PC-Kontrol-Paneli-v1.1.1.apk`](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1.1/PC-Kontrol-Paneli-v1.1.1.apk) | ≈2 MB | **Telefona** (imzalı, R8 ile küçültülmüş) |
 
 **3 adım:**
 
@@ -127,7 +132,7 @@ Hazır dosyalar **[Releases → v1.1](https://github.com/ibrahimerenkaratasliogl
 
 **Yol A — `.exe` ile (önerilen, Python gerekmez)**
 
-1. [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1/PC-Kontrol-Paneli.exe) `PC-Kontrol-Paneli.exe` dosyasını indir, herhangi bir yere koy (örn. `C:\PC Kontrol`).
+1. [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1.1/PC-Kontrol-Paneli.exe) `PC-Kontrol-Paneli.exe` dosyasını indir, herhangi bir yere koy (örn. `C:\PC Kontrol`).
 2. Çift tıkla → **Yönetici** isteğini *Evet* ile onayla (parlaklık/WMI için gerekir).
 3. Konsol penceresinde `Mobil -> PC kontrol paneli sunucusu` yazıyorsa **hazır**.
 
@@ -183,7 +188,7 @@ Beklenen çıktı: cihaz satırı (`... device`) ve `tcp:5070 tcp:5070`.
 
 ### 4.4 — Android uygulamasını kur (APK)
 
-**A — Hazır APK (en kolay):** [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1/PC-Kontrol-Paneli-v1.1.apk) `PC-Kontrol-Paneli-v1.1.apk` dosyasını indir, telefona at → kur.
+**A — Hazır APK (en kolay):** [Releases sayfasından](https://github.com/ibrahimerenkarataslioglu/PC-Mobilden-Kontrol-Merkezi/releases/download/v1.1.1/PC-Kontrol-Paneli-v1.1.1.apk) `PC-Kontrol-Paneli-v1.1.1.apk` dosyasını indir, telefona at → kur.
 
 **B — Kendin derle (3 yol):**
 
@@ -230,12 +235,12 @@ powershell -ExecutionPolicy Bypass -File mobile\otomatik-build.ps1
 ```bat
 cd pc-server
 pip install pyinstaller
-python -m PyInstaller --noconfirm --clean --onefile --console --name "PC-Kontrol-Paneli" ^
-  --icon icon.ico --collect-all comtypes --collect-all pycaw --collect-all monitorcontrol ^
-  --collect-all dxcam --collect-submodules websockets --collect-submodules kpnl build_entry.py
+python -m PyInstaller --noconfirm PC-Kontrol-Paneli.spec
 ```
 
 Çıktı: `pc-server\dist\PC-Kontrol-Paneli.exe`
+
+> `build/` klasörü kilitliyse önce `pc-server\build`'i silip tekrar dene.
 
 > Düzenleme için **VS Code** yeterli: `Python` + `Kotlin` eklentileri.
 > `dist/`, `build/`, `.gradle/` klasörleri çıktıdır — dokunma.
@@ -314,7 +319,7 @@ MAC adresi `info` mesajında otomatik gelir, gerekirse Ayarlar'dan elle girilir.
 | Belirti | Çözüm |
 |---|---|
 | **"PC bulunamadı"** | PC'de sunucu açık mı? `PC-Kontrol-Paneli.exe` penceresi duruyor mu? Aynı Wi-Fi'de misin? |
-| **"Paket ayrıştırma hatası"** | APK'nın boyutu ≈1,3 MB olmalı. Bozuksa tekrar indir. Tablet Android 5.0+ olmalı. |
+| **"Paket ayrıştırma hatası"** | APK'nın boyutu ≈2 MB olmalı. Bozuksa tekrar indir. Tablet Android 5.0+ olmalı. |
 | **USB ile bağlanmıyor** | `adb devices` → cihaz `device` görünmeli. Telefonda *İzin ver* penceresine bas. Ekran uyukuyorsa uyandır. Farklı/veri taşıyan kablo dene. |
 | **Kablosuz bulamıyor** | Aynı ağda olun; Ayarlar → **Sunucu adresi**'ne PC'nin IP'sini elle yaz. Güvenlik duvarı 5070/tcp + 5071/udp için izin ver. |
 | **Parlaklık çalışmıyor** | Sunucuyu **yönetici** olarak başlat (`start_admin.bat` / UAC'ye Evet). Harici monitörde DDC/CI gerekir. |
